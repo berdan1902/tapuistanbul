@@ -1,0 +1,8 @@
+// İnternet varken hep güncel dosya, yokken saklanan kopya kullanılır. Oyun kaydına dokunmaz.
+const AD = 'tapu-4bc3f2a7e3', L = ["./", "index.html", "manifest.webmanifest", "ikon/192.png", "ikon/180.png", "font/barlow-condensed-latin-500-normal.woff2", "font/barlow-condensed-latin-600-normal.woff2", "font/barlow-condensed-latin-700-normal.woff2", "font/barlow-condensed-latin-ext-500-normal.woff2", "font/barlow-condensed-latin-ext-600-normal.woff2", "font/barlow-condensed-latin-ext-700-normal.woff2", "font/barlow-latin-400-normal.woff2", "font/barlow-latin-500-normal.woff2", "font/barlow-latin-600-normal.woff2", "font/barlow-latin-700-normal.woff2", "font/barlow-latin-ext-400-normal.woff2", "font/barlow-latin-ext-500-normal.woff2", "font/barlow-latin-ext-600-normal.woff2", "font/barlow-latin-ext-700-normal.woff2", "font/font.css", "js/cizim.js", "js/data.js", "js/dunya.js", "js/engine.js", "js/hanedan.js", "js/hikaye.js", "js/hui.js", "js/hveri.js", "js/isletme.js", "js/iso.js", "js/sehir.js", "js/ui.js", "js/yuz.js"];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(AD).then(c => c.addAll(L.map(u => new Request(u, { cache: 'reload' }))))); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('tapu-') && x !== AD).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const r = e.request; if (r.method !== 'GET' || !r.url.startsWith(self.registration.scope)) return;
+  e.respondWith(fetch(r, { cache: 'no-cache' }).then(y => { if (!y.ok) throw 0; return y; }).catch(() => caches.open(AD).then(c => c.match(r, { ignoreSearch: true })).then(y => y || Response.error())));
+});
